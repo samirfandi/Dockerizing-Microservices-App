@@ -1,4 +1,4 @@
-package net.youssfi;
+package net;
 
 /**
  * @author ${USER}
