@@ -1,0 +1,33 @@
+services:
+  discovery-service:
+    build: ./discovery-service
+    image: discovery-service:v1
+    container_name: discovery-service
+    ports:
+      - '8761:8761'
+    expose:
+      - '8761'
+    healthcheck:
+      test: ["CMD","curl", "-f" ,"http://localhost:8761/actuator/health"]
+      interval: 1m30s
+      timeout: 30s
+      retries: 5
+      start_period: 30s
+  config-service:
+    build: ./config-service
+    image: config-service:v1
+    container_name: config-service
+    ports:
+      - '9999:9999'
+    expose:
+      - '9999'
+    depends_on:
+      discovery-service:
+        condition: service_healthy
+    environment:
+      - DISCOVERY_SERVICE_URL=http://discovery-service:8761/eureka
+    healthcheck:
+      test: ["CMD","curl", "-f" ,"http://localhost:9999/actuator/health"]
+      interval: 1m
+    
+    
